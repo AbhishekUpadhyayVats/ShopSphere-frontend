@@ -1,0 +1,39 @@
+<!-- Slide-in toast notification -->
+<div class="toast" [class.toast-visible]="toastVisible" [class.toast-hiding]="toastHiding">
+  <div class="toast-icon">✓</div>
+  <div class="toast-body">
+    <p class="toast-title">Order Confirmed!</p>
+    <p class="toast-sub">Order #{{ orderId }} placed successfully.</p>
+  </div>
+  <button class="toast-close" (click)="dismissToast()">✕</button>
+</div>
+
+<!-- Page content -->
+<div class="container section flex justify-center">
+  <div class="success-card card text-center p-12 max-w-2xl w-full"
+       [class.card-visible]="cardVisible">
+
+    <div class="success-icon mb-6">
+      <svg viewBox="0 0 52 52" class="checkmark">
+        <circle class="checkmark-circle" cx="26" cy="26" r="25" fill="none"/>
+        <path class="checkmark-check" fill="none" d="M14 27 l8 8 l16-16"/>
+      </svg>
+    </div>
+
+    <h1 class="mb-4">Order Placed Successfully!</h1>
+    <p class="text-secondary mb-8 text-lg">
+      Thank you for shopping with ShopSphere. Your order has been confirmed.
+    </p>
+
+    <div class="order-details bg-light p-6 rounded mb-8 text-left">
+      <p><strong>Order ID:</strong> #{{ orderId }}</p>
+      <p *ngIf="paymentId"><strong>Payment ID:</strong> {{ paymentId }}</p>
+      <p><strong>Status:</strong> <span class="status-chip">Confirmed</span></p>
+    </div>
+
+    <div class="flex gap-4 justify-center flex-wrap">
+      <a routerLink="/orders" class="btn btn-primary">View My Orders</a>
+      <a routerLink="/products" class="btn btn-outline">Continue Shopping</a>
+    </div>
+  </div>
+</div>

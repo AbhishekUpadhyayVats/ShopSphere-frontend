@@ -1,0 +1,37 @@
+<nav class="navbar">
+  <div class="container flex justify-between items-center h-16">
+    <a routerLink="/" class="logo">
+      <span class="text-accent">Shop</span>Sphere
+    </a>
+    
+    <div class="nav-links flex gap-6 items-center">
+      <a routerLink="/" class="nav-link">Home</a>
+      <a routerLink="/products" class="nav-link">Products</a>
+      <a routerLink="/about" class="nav-link">About</a>
+      <a routerLink="/contact" class="nav-link">Contact</a>
+      
+      <ng-container *ngIf="authService.getRole() === 'ADMIN'">
+        <a routerLink="/admin" class="nav-link text-accent">Admin Dashboard</a>
+      </ng-container>
+
+      <ng-container *ngIf="authService.isLoggedIn() && authService.getRole() !== 'ADMIN'">
+        <a routerLink="/orders" class="nav-link">My Orders</a>
+      </ng-container>
+
+      <a routerLink="/cart" class="cart-icon" *ngIf="authService.isLoggedIn() && authService.getRole() !== 'ADMIN'">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+        </svg>
+        <span class="cart-badge" *ngIf="cartCount > 0">{{ cartCount }}</span>
+      </a>
+      <ng-container *ngIf="!authService.isLoggedIn()">
+        <a routerLink="/login" class="btn btn-outline btn-sm">Login</a>
+        <a routerLink="/signup" class="btn btn-primary btn-sm">Sign Up</a>
+      </ng-container>
+
+      <ng-container *ngIf="authService.isLoggedIn()">
+        <button (click)="logout()" class="btn btn-outline btn-sm">Logout</button>
+      </ng-container>
+    </div>
+  </div>
+</nav>

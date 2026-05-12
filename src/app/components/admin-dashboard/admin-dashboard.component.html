@@ -1,0 +1,311 @@
+<div class="container section">
+  <div class="flex justify-between items-center mb-8">
+    <h1>Admin Dashboard</h1>
+    <div class="tab-bar">
+      <button class="tab-btn" [class.active]="currentTab === 'overview'" (click)="setTab('overview')">Overview</button>
+      <button class="tab-btn" [class.active]="currentTab === 'orders'" (click)="setTab('orders')">Orders</button>
+      <button class="tab-btn" [class.active]="currentTab === 'products'" (click)="setTab('products')">Products</button>
+      <button class="tab-btn" [class.active]="currentTab === 'categories'" (click)="setTab('categories')">Categories</button>
+      <button class="tab-btn" [class.active]="currentTab === 'users'" (click)="setTab('users')">Users</button>
+    </div>
+  </div>
+
+  <!-- OVERVIEW TAB -->
+  <div *ngIf="currentTab === 'overview'">
+    <div class="stats-grid mb-8">
+      <div class="stat-card card">
+        <p class="stat-label">Total Orders</p>
+        <p class="stat-value">{{ totalOrders }}</p>
+      </div>
+      <div class="stat-card card">
+        <p class="stat-label">Total Revenue</p>
+        <p class="stat-value">₹{{ totalRevenue | number:'1.2-2' }}</p>
+      </div>
+      <div class="stat-card card">
+        <p class="stat-label">Total Products</p>
+        <p class="stat-value">{{ totalProducts }}</p>
+      </div>
+    </div>
+    <div class="overview-footer">
+      <span class="text-secondary text-sm">Last updated: {{ lastUpdated | date:'HH:mm:ss' }}</span>
+      <button class="btn btn-outline btn-sm" (click)="refreshOverview()" [disabled]="loadingDashboard">
+        {{ loadingDashboard ? 'Refreshing...' : '↻ Refresh' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- ORDERS TAB -->
+  <div *ngIf="currentTab === 'orders'">
+    <div class="card p-6">
+      <div class="flex justify-between items-center mb-6">
+        <h2>All Orders</h2>
+        <button class="btn btn-outline btn-sm" (click)="loadOrders()">Refresh</button>
+      </div>
+      <div *ngIf="loadingOrders" class="text-secondary py-8 text-center">Loading orders...</div>
+      <div *ngIf="!loadingOrders && orders.length === 0" class="text-secondary py-8 text-center">No orders found.</div>
+      <div class="table-wrapper" *ngIf="!loadingOrders && orders.length > 0">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>User ID</th>
+              <th>Amount</th>
+              <th>Payment</th>
+              <th>Status</th>
+              <th>Date</th>
+              <th>Change Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let order of orders">
+              <td>#{{ order.id }}</td>
+              <td>{{ order.userId }}</td>
+              <td>₹{{ order.totalAmount | number:'1.2-2' }}</td>
+              <td>{{ order.paymentMethod }}</td>
+              <td>
+                <span class="status-badge" [ngClass]="getStatusClass(order.status)">{{ order.status }}</span>
+              </td>
+              <td>{{ order.createdAt | date:'shortDate' }}</td>
+
+              <!-- Change Status dropdown — disabled for terminal statuses -->
+              <td>
+                <ng-container *ngIf="!isTerminalStatus(order.status); else noChange">
+                  <select class="status-select"
+                          [(ngModel)]="order.newStatus"
+                          (change)="updateOrderStatus(order)"
+                          [disabled]="order.updatingStatus">
+                    <option value="">-- Select --</option>
+                    <option *ngFor="let s of getNextStatuses(order)" [value]="s">{{ s }}</option>
+                  </select>
+                  <span *ngIf="order.updatingStatus" class="updating-hint">Saving...</span>
+                  <span *ngIf="order.statusError" class="error-hint">{{ order.statusError }}</span>
+                </ng-container>
+                <ng-template #noChange>
+                  <span class="locked-hint">Locked</span>
+                </ng-template>
+              </td>
+
+              <!-- Cancel button — only for DRAFT / PENDING / CONFIRMED -->
+              <td>
+                <ng-container *ngIf="canAdminCancel(order.status)">
+                  <ng-container *ngIf="!order.confirmingCancel; else confirmTpl">
+                    <button class="btn btn-outline btn-xs text-danger"
+                            (click)="order.confirmingCancel = true">
+                      Cancel Order
+                    </button>
+                  </ng-container>
+                  <ng-template #confirmTpl>
+                    <div class="inline-confirm">
+                      <span class="confirm-text">Sure?</span>
+                      <button class="btn btn-xs text-danger btn-outline"
+                              (click)="adminCancelOrder(order)"
+                              [disabled]="order.cancelling">
+                        {{ order.cancelling ? '...' : 'Yes' }}
+                      </button>
+                      <button class="btn btn-xs btn-outline"
+                              (click)="order.confirmingCancel = false"
+                              [disabled]="order.cancelling">
+                        No
+                      </button>
+                    </div>
+                  </ng-template>
+                </ng-container>
+                <span *ngIf="!canAdminCancel(order.status)" class="locked-hint">—</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRODUCTS TAB -->
+  <div *ngIf="currentTab === 'products'">
+    <div class="card p-6 mb-6">
+      <h2 class="mb-4">{{ editingProduct ? 'Edit Product' : 'Add New Product' }}</h2>
+      <form (ngSubmit)="saveProduct()" class="product-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Name *</label>
+            <input type="text" class="form-control" [(ngModel)]="productForm.name" name="pname" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Price (₹) *</label>
+            <input type="number" class="form-control" [(ngModel)]="productForm.price" name="pprice" min="0.01" step="0.01" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Stock *</label>
+            <input type="number" class="form-control" [(ngModel)]="productForm.stock" name="pstock" min="0" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category *</label>
+            <select class="form-control" [(ngModel)]="productForm.categoryId" name="pcategory" required>
+              <option [ngValue]="null">Select category</option>
+              <option *ngFor="let cat of categories" [ngValue]="cat.id">{{ cat.name }}</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description *</label>
+          <textarea class="form-control" [(ngModel)]="productForm.description" name="pdesc" rows="2" required></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Image URL</label>
+          <input type="text" class="form-control" [(ngModel)]="productForm.imageUrl" name="pimage" placeholder="https://example.com/image.jpg">
+          <div class="image-preview mt-2" *ngIf="productForm.imageUrl">
+            <img [src]="productForm.imageUrl" alt="Preview" class="preview-img"
+                 [style.display]="imagePreviewValid ? 'block' : 'none'"
+                 (load)="imagePreviewValid = true"
+                 (error)="imagePreviewValid = false">
+            <small *ngIf="!imagePreviewValid" class="text-secondary">No preview — enter a valid image URL</small>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="savingProduct">
+            {{ savingProduct ? 'Saving...' : (editingProduct ? 'Update Product' : 'Add Product') }}
+          </button>
+          <button type="button" class="btn btn-outline" *ngIf="editingProduct" (click)="cancelEditProduct()">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card p-6">
+      <div class="flex justify-between items-center mb-4">
+        <h2>All Products</h2>
+        <button class="btn btn-outline btn-sm" (click)="loadProducts()">Refresh</button>
+      </div>
+      <div *ngIf="loadingProducts" class="text-secondary py-8 text-center">Loading products...</div>
+      <div class="table-wrapper" *ngIf="!loadingProducts">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Image</th>
+              <th>Name</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Category</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let prod of products">
+              <td>{{ prod.id }}</td>
+              <td>
+                <img [src]="prod.imageUrl || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=80&w=60&auto=format&fit=crop'"
+                     alt="product" class="table-img">
+              </td>
+              <td>{{ prod.name }}</td>
+              <td>₹{{ prod.price | number:'1.2-2' }}</td>
+              <td>{{ prod.stock }}</td>
+              <td>{{ prod.categoryName }}</td>
+              <td class="action-cell">
+                <button class="btn btn-outline btn-xs" (click)="editProduct(prod)">Edit</button>
+                <button class="btn btn-outline btn-xs text-danger" (click)="deleteProduct(prod.id)">Delete</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="pagination-bar" *ngIf="totalProductPages > 1">
+          <button class="btn btn-outline btn-sm" [disabled]="productPage === 0" (click)="changeProductPage(productPage - 1)">Prev</button>
+          <span>Page {{ productPage + 1 }} / {{ totalProductPages }}</span>
+          <button class="btn btn-outline btn-sm" [disabled]="productPage === totalProductPages - 1" (click)="changeProductPage(productPage + 1)">Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CATEGORIES TAB -->
+  <div *ngIf="currentTab === 'categories'">
+    <div class="card p-6 mb-6">
+      <h2 class="mb-4">{{ editingCategory ? 'Edit Category' : 'Add New Category' }}</h2>
+      <form (ngSubmit)="saveCategory()" class="category-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Name *</label>
+            <input type="text" class="form-control" [(ngModel)]="categoryForm.name" name="cname" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Description</label>
+            <input type="text" class="form-control" [(ngModel)]="categoryForm.description" name="cdesc">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="savingCategory">
+            {{ savingCategory ? 'Saving...' : (editingCategory ? 'Update Category' : 'Add Category') }}
+          </button>
+          <button type="button" class="btn btn-outline" *ngIf="editingCategory" (click)="cancelEditCategory()">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card p-6">
+      <div class="flex justify-between items-center mb-4">
+        <h2>All Categories</h2>
+        <button class="btn btn-outline btn-sm" (click)="loadCategories()">Refresh</button>
+      </div>
+      <div *ngIf="loadingCategories" class="text-secondary py-8 text-center">Loading categories...</div>
+      <div class="table-wrapper" *ngIf="!loadingCategories">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Description</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let cat of categories">
+              <td>{{ cat.id }}</td>
+              <td>{{ cat.name }}</td>
+              <td>{{ cat.description }}</td>
+              <td class="action-cell">
+                <button class="btn btn-outline btn-xs" (click)="editCategory(cat)">Edit</button>
+                <button class="btn btn-outline btn-xs text-danger" (click)="deleteCategory(cat.id)">Delete</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- USERS TAB -->
+  <div *ngIf="currentTab === 'users'">
+    <div class="card p-6">
+      <div class="flex justify-between items-center mb-4">
+        <h2>System Users</h2>
+        <button class="btn btn-outline btn-sm" (click)="loadUsers()">Refresh</button>
+      </div>
+      <div *ngIf="loadingUsers" class="text-secondary py-8 text-center">Loading users...</div>
+      <div *ngIf="!loadingUsers && users.length === 0" class="text-secondary py-8 text-center">No users found or endpoint unavailable.</div>
+      <div class="table-wrapper" *ngIf="!loadingUsers && users.length > 0">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let user of users">
+              <td>{{ user.id }}</td>
+              <td>{{ user.name }}</td>
+              <td>{{ user.email }}</td>
+              <td>
+                <span class="role-badge" [ngClass]="user.role === 'ADMIN' ? 'role-admin' : 'role-user'">{{ user.role }}</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>

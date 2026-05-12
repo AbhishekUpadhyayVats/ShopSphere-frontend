@@ -1,0 +1,75 @@
+<div class="container section">
+  <h1 class="mb-8">Your Cart</h1>
+
+  <div class="cart-layout" *ngIf="cart && cart.items && cart.items.length > 0; else emptyCart">
+
+    <div class="cart-items">
+      <div class="card mb-4" *ngFor="let item of cart.items">
+        <div class="cart-item-row">
+          <div class="item-img-wrapper">
+            <img
+              [src]="item.image || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=80&w=200&auto=format&fit=crop'"
+              [alt]="item.name || 'Product'"
+              class="item-img">
+          </div>
+          <div class="item-details">
+            <h3 class="item-name">{{ item.name || 'Product #' + item.productId }}</h3>
+            <p class="item-category text-secondary">{{ item.categoryName }}</p>
+            <p class="item-unit-price">₹{{ item.price | number:'1.2-2' }} each</p>
+          </div>
+          <div class="item-controls">
+            <div class="qty-controls">
+              <button class="qty-btn" (click)="decreaseQty(item)" [disabled]="item.quantity <= 1 || item.updating" aria-label="Decrease">−</button>
+              <span class="qty-value">{{ item.quantity }}</span>
+              <button class="qty-btn" (click)="increaseQty(item)" [disabled]="item.updating" aria-label="Increase">+</button>
+            </div>
+            <p class="item-subtotal">₹{{ (item.price * item.quantity) | number:'1.2-2' }}</p>
+            <button class="btn-remove" (click)="removeItem(item)" [disabled]="item.updating">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+              Remove
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="cart-footer-actions">
+        <button class="btn btn-outline text-danger" (click)="clearCart()">Clear Cart</button>
+        <a routerLink="/products" class="btn btn-outline">Continue Shopping</a>
+      </div>
+    </div>
+
+    <div class="cart-summary">
+      <div class="card p-6 summary-sticky">
+        <h2 class="mb-6">Order Summary</h2>
+        <div class="summary-row">
+          <span class="text-secondary">Products</span>
+          <span>{{ cart.items.length }}</span>
+        </div>
+        <div class="summary-row">
+          <span class="text-secondary">Total Qty</span>
+          <span>{{ getTotalQuantity() }} units</span>
+        </div>
+        <div class="summary-divider"></div>
+        <div class="summary-row summary-total">
+          <span>Total</span>
+          <span>₹{{ getEstimatedTotal() | number:'1.2-2' }}</span>
+        </div>
+        <a routerLink="/checkout" class="btn btn-primary w-full mt-6">Proceed to Checkout</a>
+      </div>
+    </div>
+
+  </div>
+
+  <ng-template #emptyCart>
+    <div class="text-center py-16 card">
+      <svg class="empty-icon mx-auto mb-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+      </svg>
+      <h2 class="mb-4">Your cart is empty</h2>
+      <p class="text-secondary mb-8">Looks like you haven't added anything yet.</p>
+      <a routerLink="/products" class="btn btn-primary">Start Shopping</a>
+    </div>
+  </ng-template>
+</div>

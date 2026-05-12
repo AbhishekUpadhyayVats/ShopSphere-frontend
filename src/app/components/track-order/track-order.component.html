@@ -1,0 +1,83 @@
+<div class="container section max-w-3xl mx-auto">
+  <h1 class="text-center mb-8">Track Your Order</h1>
+
+  <!-- Search box -->
+  <div class="card p-6 mb-6">
+    <div class="search-row">
+      <input
+        type="text"
+        class="form-control"
+        placeholder="Enter Order ID (e.g. 1)"
+        [(ngModel)]="orderId"
+        (keyup.enter)="trackOrder()">
+      <button class="btn btn-primary" (click)="trackOrder()" [disabled]="loading || !orderId">
+        {{ loading ? 'Searching...' : 'Track' }}
+      </button>
+    </div>
+    <p class="error-msg mt-3" *ngIf="errorMsg">{{ errorMsg }}</p>
+  </div>
+
+  <!-- Loading state -->
+  <div *ngIf="loading" class="text-center py-8 text-secondary">Loading order details...</div>
+
+  <!-- Order details card -->
+  <div class="card" *ngIf="orderStatus && !loading">
+
+    <!-- Header -->
+    <div class="order-header">
+      <div>
+        <p class="order-id-label">Order #{{ orderStatus.id }}</p>
+        <p class="order-date text-secondary">Placed on {{ orderStatus.createdAt | date:'mediumDate' }}</p>
+      </div>
+      <span class="status-badge" [ngClass]="getStatusClass(orderStatus.status)">
+        {{ orderStatus.status }}
+      </span>
+    </div>
+
+    <!-- Progress tracker -->
+    <div class="progress-section">
+      <div class="progress-steps">
+        <div class="step" *ngFor="let step of steps" [ngClass]="getStepClass(step)">
+          <div class="step-dot">
+            <svg *ngIf="isCompleted(step)" xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>
+            </svg>
+          </div>
+          <p class="step-label">{{ step }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Details -->
+    <div class="order-body">
+      <div class="detail-grid">
+        <div class="detail-item">
+          <p class="detail-label">Payment Method</p>
+          <p class="detail-value">{{ orderStatus.paymentMethod || 'N/A' }}</p>
+        </div>
+        <div class="detail-item">
+          <p class="detail-label">Total Amount</p>
+          <p class="detail-value amount">₹{{ orderStatus.totalAmount | number:'1.2-2' }}</p>
+        </div>
+        <div class="detail-item full-width">
+          <p class="detail-label">Shipping Address</p>
+          <p class="detail-value">{{ orderStatus.address }}</p>
+        </div>
+      </div>
+
+      <!-- Items -->
+      <div class="items-section">
+        <p class="detail-label mb-3">Items Ordered ({{ orderStatus.items?.length || 0 }})</p>
+        <div class="item-row" *ngFor="let item of orderStatus.items">
+          <span class="item-name">Product #{{ item.productId }}</span>
+          <span class="item-qty">× {{ item.quantity }}</span>
+          <span class="item-price">₹{{ (item.price * item.quantity) | number:'1.2-2' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="order-footer">
+      <a routerLink="/orders" class="btn btn-outline btn-sm">← Back to My Orders</a>
+    </div>
+  </div>
+</div>

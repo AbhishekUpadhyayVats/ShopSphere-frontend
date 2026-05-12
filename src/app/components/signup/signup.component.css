@@ -1,0 +1,11 @@
+.auth-card {
+  width: 100%;
+  max-width: 450px;
+  padding: 2.5rem;
+}
+.alert {
+  padding: 1rem;
+  border-radius: var(--radius);
+  text-align: center;
+}
+.text-secondary { color: var(--text-secondary); }

@@ -1,0 +1,27 @@
+<div class="container section flex justify-center">
+  <div class="card auth-card">
+    <h2 class="text-center mb-8">Welcome Back</h2>
+    
+    <div class="alert badge-warning mb-4" *ngIf="errorMsg">
+      {{ errorMsg }}
+    </div>
+
+    <form (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label class="form-label">Email / Username</label>
+        <input type="text" class="form-control" [(ngModel)]="email" name="email" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" class="form-control" [(ngModel)]="password" name="password" required>
+      </div>
+      <button type="submit" class="btn btn-primary w-full mt-4" [disabled]="loading">
+        {{ loading ? 'Logging in...' : 'Login' }}
+      </button>
+    </form>
+
+    <p class="text-center mt-4 text-secondary">
+      Don't have an account? <a routerLink="/signup">Sign up</a>
+    </p>
+  </div>
+</div>

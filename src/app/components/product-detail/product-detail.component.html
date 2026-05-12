@@ -1,0 +1,40 @@
+<div class="container section" *ngIf="product; else loading">
+  <div class="grid grid-cols-2 gap-8">
+    
+    <div class="product-gallery">
+      <img [src]="product.imageUrl || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=80&w=1000&auto=format&fit=crop'" alt="product" class="main-img">
+    </div>
+
+    <div class="product-details flex-col justify-center">
+      <span class="badge badge-warning mb-4">Category: {{ product.categoryName || 'General' }}</span>
+      <h1 class="mb-4">{{ product.name }}</h1>
+      <p class="price mb-6">₹{{ product.price }}</p>
+      
+      <div class="description mb-8">
+        <h3>Description</h3>
+        <p>{{ product.description || 'This premium product is exclusively curated for ShopSphere users. It guarantees high quality and maximum satisfaction.' }}</p>
+      </div>
+      
+      <div class="stock-info mb-8">
+        <span class="text-secondary" *ngIf="product.stock > 0">In Stock ({{ product.stock }} available)</span>
+        <span class="text-danger font-bold" *ngIf="product.stock === 0">Out of Stock</span>
+      </div>
+
+      <div class="actions flex gap-4">
+        <button class="btn btn-primary" (click)="addToCart()" [disabled]="product.stock === 0 || adding">
+          {{ adding ? 'Adding...' : 'Add to Cart' }}
+        </button>
+        <button class="btn btn-secondary" (click)="buyNow()" [disabled]="product.stock === 0">
+          Buy Now
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<ng-template #loading>
+  <div class="container section text-center">
+    <h2>Loading Product...</h2>
+  </div>
+</ng-template>

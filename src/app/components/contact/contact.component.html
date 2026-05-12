@@ -1,0 +1,53 @@
+<div class="container section">
+  <div class="text-center mb-8">
+    <h1>Get in Touch</h1>
+    <p class="subtitle">We'd love to hear from you. Reach out to us through any of these platforms.</p>
+  </div>
+
+  <div class="contact-card card">
+    <div class="grid grid-cols-2">
+      
+      <div class="contact-info">
+        <h2>Contact Information</h2>
+        <p class="mb-8">Feel free to contact us anytime. We will get back to you as soon as we can!</p>
+
+        <div class="info-item">
+          <span class="icon">✉</span>
+          <a href="mailto:abhi2002upadhyay@gmail.com">abhi2002upadhyay&#64;gmail.com</a>
+        </div>
+        
+        <div class="info-item">
+          <span class="icon">📞</span>
+          <a href="tel:+916306094611">+91 6306094611</a>
+        </div>
+
+        <div class="social-links mt-8">
+          <h3>Follow Me</h3>
+          <div class="flex gap-4 mt-4">
+            <a href="https://www.instagram.com/abhishekupadhyay.24/" target="_blank" class="social-btn instagram">
+              Instagram
+            </a>
+            <a href="https://x.com/abhishek_24022" target="_blank" class="social-btn twitter">
+              Twitter (X)
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="contact-form-side">
+        <form class="flex-col gap-4" (submit)="onSubmit($event)">
+          <div class="form-group">
+            <label class="form-label">Name</label>
+            <input type="text" class="form-control" placeholder="Your Name" [(ngModel)]="contactName" name="contactName" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Message</label>
+            <textarea class="form-control" rows="5" placeholder="Your Message" [(ngModel)]="contactMessage" name="contactMessage" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary w-full">Send Message</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>

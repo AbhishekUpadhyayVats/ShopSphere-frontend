@@ -1,0 +1,37 @@
+<div class="container section">
+  <div class="flex justify-between items-center mb-8">
+    <h1>All Products</h1>
+    
+    <div class="search-bar flex gap-2">
+      <input type="text" class="form-control" placeholder="Search products..." [(ngModel)]="keyword" (ngModelChange)="onSearchChange()" (keyup.enter)="search()">
+      <button class="btn btn-secondary" (click)="search()">Search</button>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-4" *ngIf="products.length > 0; else noProducts">
+    <div class="card product-card" *ngFor="let product of products">
+      <div class="product-img-wrapper">
+         <img [src]="product.imageUrl || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=80&w=600&auto=format&fit=crop'" alt="product" class="product-img">
+      </div>
+      <div class="product-info">
+        <h3 class="product-name">{{ product.name }}</h3>
+        <p class="product-price">₹{{ product.price }}</p>
+        <a [routerLink]="['/product', product.id]" class="btn btn-outline w-full mt-4">View Details</a>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #noProducts>
+    <div class="text-center py-12">
+      <h3>No products found.</h3>
+      <p class="text-secondary">Try a different search term.</p>
+    </div>
+  </ng-template>
+
+  <!-- Pagination -->
+  <div class="flex justify-center gap-4 mt-12" *ngIf="totalPages > 1">
+    <button class="btn btn-outline" [disabled]="currentPage === 0" (click)="changePage(currentPage - 1)">Previous</button>
+    <span class="flex items-center">Page {{ currentPage + 1 }} of {{ totalPages }}</span>
+    <button class="btn btn-outline" [disabled]="currentPage === totalPages - 1" (click)="changePage(currentPage + 1)">Next</button>
+  </div>
+</div>

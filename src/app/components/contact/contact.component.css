@@ -1,0 +1,50 @@
+.subtitle {
+  font-size: 1.25rem;
+  color: var(--text-secondary);
+}
+.contact-card {
+  max-width: 900px;
+  margin: 0 auto;
+}
+.contact-info {
+  padding: 3rem;
+  background-color: var(--primary-color);
+  color: white;
+}
+.contact-info h2, .contact-info h3 {
+  color: white;
+}
+.contact-info p {
+  color: #cbd5e1;
+}
+.info-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  font-size: 1.1rem;
+}
+.info-item a {
+  color: white;
+}
+.info-item a:hover {
+  text-decoration: underline;
+}
+.icon {
+  font-size: 1.5rem;
+}
+.contact-form-side {
+  padding: 3rem;
+}
+.social-btn {
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius);
+  color: white;
+  font-weight: 500;
+}
+.social-btn:hover {
+  opacity: 0.9;
+  color: white;
+}
+.instagram { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); }
+.twitter { background-color: #1DA1F2; }

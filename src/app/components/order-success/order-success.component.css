@@ -1,0 +1,138 @@
+/* ── Toast ── */
+.toast {
+  position: fixed;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: #fff;
+  border-left: 4px solid #10b981;
+  border-radius: 0.5rem;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+  padding: 1rem 1.25rem;
+  min-width: 300px;
+  max-width: 380px;
+
+  /* start off-screen to the right */
+  transform: translateX(calc(100% + 2rem));
+  opacity: 0;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+              opacity 0.35s ease;
+}
+.toast-visible {
+  transform: translateX(0);
+  opacity: 1;
+}
+.toast-hiding {
+  transform: translateX(calc(100% + 2rem));
+  opacity: 0;
+  transition: transform 0.4s ease-in, opacity 0.3s ease-in;
+}
+.toast-icon {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #d1fae5;
+  color: #065f46;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.toast-body { flex: 1; }
+.toast-title { font-weight: 700; font-size: 0.95rem; margin: 0 0 0.15rem; color: #0f172a; }
+.toast-sub   { font-size: 0.82rem; color: #64748b; margin: 0; }
+.toast-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #94a3b8;
+  font-size: 0.85rem;
+  padding: 0.25rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.toast-close:hover { color: #0f172a; }
+
+/* ── Progress bar inside toast ── */
+.toast::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: #10b981;
+  border-radius: 0 0 0 0.5rem;
+  width: 100%;
+  transform-origin: left;
+  animation: shrink 4s linear forwards;
+  animation-play-state: paused;
+}
+.toast-visible::after {
+  animation-play-state: running;
+}
+@keyframes shrink {
+  from { transform: scaleX(1); }
+  to   { transform: scaleX(0); }
+}
+
+/* ── Card entrance ── */
+.success-card {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.5s ease 0.15s, transform 0.5s ease 0.15s;
+}
+.card-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── Animated checkmark ── */
+.success-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.5rem;
+}
+.checkmark {
+  width: 80px;
+  height: 80px;
+}
+.checkmark-circle {
+  stroke: #10b981;
+  stroke-width: 2;
+  stroke-dasharray: 166;
+  stroke-dashoffset: 166;
+  animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) 0.3s forwards;
+}
+.checkmark-check {
+  stroke: #10b981;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  animation: stroke 0.4s cubic-bezier(0.65, 0, 0.45, 1) 0.9s forwards;
+}
+@keyframes stroke {
+  to { stroke-dashoffset: 0; }
+}
+
+/* ── Misc ── */
+.bg-light  { background-color: #f8fafc; }
+.rounded   { border-radius: var(--radius); }
+.text-lg   { font-size: 1.125rem; }
+.flex-wrap { flex-wrap: wrap; }
+.status-chip {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  background: #d1fae5;
+  color: #065f46;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
